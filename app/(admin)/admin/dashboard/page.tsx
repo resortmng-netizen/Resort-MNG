@@ -47,7 +47,7 @@ export default function AdminDashboardPage() {
 
   // Verify Payment -> Booking = verified, Room = booked
   const handleVerify = async (booking: Booking) => {
-    if (!confirm(`Ma hubtaa inaad aqbasho lacagta ${booking.users?.full_name} ($${booking.total_price})?`))
+    if (!confirm(`Are you sure you want to approve the payment from ${booking.users?.full_name} ($${booking.total_price})?`))
       return;
 
     await supabase.from('bookings').update({ status: 'verified' }).eq('id', booking.id);
@@ -55,7 +55,7 @@ export default function AdminDashboardPage() {
     fetchData();
   };
 
-  // Confirm Reject with optional reason
+  // Confirm rejection with an optional reason
   const handleConfirmReject = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!rejectTarget) return;
@@ -75,7 +75,7 @@ export default function AdminDashboardPage() {
 
   // Check-out / Complete stay -> Room becomes available again
   const handleCheckOut = async (booking: Booking) => {
-    if (!confirm(`Qolka ${booking.rooms?.room_number} ma ka dhigtaa mid banaan (Available)?`)) return;
+    if (!confirm(`Do you want to make room ${booking.rooms?.room_number} available again?`)) return;
 
     await supabase.from('bookings').update({ status: 'completed' }).eq('id', booking.id);
     await supabase.from('rooms').update({ status: 'available' }).eq('id', booking.room_id);
@@ -93,7 +93,7 @@ export default function AdminDashboardPage() {
     <div className="space-y-6">
       <div>
         <h2 className="text-2xl font-bold text-slate-900">Admin Dashboard</h2>
-        <p className="text-sm text-slate-500">Hubi lacag-bixinnada iyo jadwalka qolalka (Calendar)</p>
+        <p className="text-sm text-slate-500">Manage payments and room schedules (Calendar)</p>
       </div>
 
       {/* 4 Cards */}
@@ -143,7 +143,7 @@ export default function AdminDashboardPage() {
             activeTab === 'pending' ? 'bg-orange-600 text-white shadow' : 'text-slate-600'
           }`}
         >
-          Hubinta Lacagta ({pendingBookings.length})
+          Payment Verification ({pendingBookings.length})
         </button>
         <button
           onClick={() => setActiveTab('calendar')}
@@ -151,18 +151,18 @@ export default function AdminDashboardPage() {
             activeTab === 'calendar' ? 'bg-orange-600 text-white shadow' : 'text-slate-600'
           }`}
         >
-          Calendar & Martida ({activeBookings.length})
+          Calendar & Guests ({activeBookings.length})
         </button>
       </div>
 
       {loading ? (
-        <div className="text-center py-10 text-slate-400 text-sm">Waa la soo rarayaa...</div>
+        <div className="text-center py-10 text-slate-400 text-sm">Loading...</div>
       ) : activeTab === 'pending' ? (
         /* PENDING PAYMENTS */
         <div className="space-y-4">
           {pendingBookings.length === 0 ? (
             <div className="bg-white rounded-2xl p-8 text-center border border-slate-200 text-slate-500 text-sm">
-              Ma jiraan dalabyo lacag-bixin ah oo sugaya hubin.
+              There are no payment requests waiting for verification.
             </div>
           ) : (
             pendingBookings.map((b) => (
@@ -182,8 +182,8 @@ export default function AdminDashboardPage() {
                     {b.users?.full_name} ({b.users?.email})
                   </h4>
                   <p className="text-xs text-slate-600">
-                    <strong>Qolka:</strong> {b.rooms?.title} ({b.total_days} habeen) •{' '}
-                    <strong>Lambarka Lacagta:</strong> {b.sender_phone}
+                    <strong>Room:</strong> {b.rooms?.title} ({b.total_days} nights) •{' '}
+                    <strong>Payment Number:</strong> {b.sender_phone}
                   </p>
                   <p className="text-xs text-slate-500">
                     <Calendar className="w-3.5 h-3.5 inline mr-1 text-orange-500" />
@@ -198,13 +198,13 @@ export default function AdminDashboardPage() {
                     rel="noreferrer"
                     className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-800 hover:bg-slate-200 transition"
                   >
-                    <ExternalLink className="w-3.5 h-3.5" /> Eeg Screenshot
+                    <ExternalLink className="w-3.5 h-3.5" /> View Screenshot
                   </a>
                   <button
                     onClick={() => handleVerify(b)}
                     className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition"
                   >
-                    <CheckCircle2 className="w-4 h-4" /> Verify (Aqbal)
+                    <CheckCircle2 className="w-4 h-4" /> Verify (Approve)
                   </button>
                   <button
                     onClick={() => setRejectTarget(b)}
@@ -222,16 +222,16 @@ export default function AdminDashboardPage() {
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
           {activeBookings.length === 0 ? (
             <div className="p-8 text-center text-slate-500 text-sm">
-              Hadda ma jiraan marti qolal deggan.
+              There are no guests currently staying in rooms.
             </div>
           ) : (
             <table className="w-full text-left text-sm min-w-[640px]">
               <thead className="bg-slate-50 text-slate-600 text-xs uppercase">
                 <tr>
-                  <th className="px-5 py-3">Qolka</th>
-                  <th className="px-5 py-3">Martida</th>
+                  <th className="px-5 py-3">Room</th>
+                  <th className="px-5 py-3">Guest</th>
                   <th className="px-5 py-3">Check-in</th>
-                  <th className="px-5 py-3">Check-out (Waqtiga ku eg)</th>
+                  <th className="px-5 py-3">Check-out (End Date)</th>
                   <th className="px-5 py-3 text-right">Action</th>
                 </tr>
               </thead>
@@ -256,7 +256,7 @@ export default function AdminDashboardPage() {
                             isExpired ? 'text-rose-600' : 'text-emerald-700'
                           }`}
                         >
-                          {formatDateTime(b.check_out)} {isExpired && '(Waqtigii wuu dhammaaday!)'}
+                          {formatDateTime(b.check_out)} {isExpired && '(Booking period has ended!)'}
                         </span>
                       </td>
                       <td className="px-5 py-3.5 text-right">
@@ -283,14 +283,14 @@ export default function AdminDashboardPage() {
             onSubmit={handleConfirmReject}
             className="bg-white rounded-2xl w-full max-w-md p-5 space-y-4 shadow-2xl"
           >
-            <h3 className="font-bold text-slate-900">Diid Dalabka: {rejectTarget.users?.full_name}</h3>
+            <h3 className="font-bold text-slate-900">Reject Booking: {rejectTarget.users?.full_name}</h3>
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">
-                Sababta loo diiday (Ikhtiyaari - waad ka tagi kartaa)
+                Rejection Reason (Optional - You can leave it blank)
               </label>
               <textarea
                 rows={3}
-                placeholder="Tusaale: Sawirka lacagta lama arko ama lacagtu waa dhiman tahay..."
+                placeholder="Example: The payment screenshot is unclear or the payment amount is incorrect..."
                 value={rejectReason}
                 onChange={(e) => setRejectReason(e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 text-sm outline-none focus:border-rose-500 resize-none"
@@ -305,7 +305,7 @@ export default function AdminDashboardPage() {
                 }}
                 className="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700"
               >
-                Ka noqo
+                Cancel
               </button>
               <button
                 type="submit"

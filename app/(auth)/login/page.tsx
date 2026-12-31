@@ -66,7 +66,7 @@ export default function UserLoginPage() {
           .single();
 
         if (!data) {
-          setError('Gmail-kan lagama helin system-ka!');
+          setError('This Gmail address was not found!');
           setLoading(false);
           return;
         }
@@ -82,20 +82,20 @@ export default function UserLoginPage() {
         const result = await res.json();
 
         if (result.demoCode) {
-          setSuccessMsg(`Code-kaaga xaqiijinta waa: ${result.demoCode}`);
+          setSuccessMsg(`Your verification code is: ${result.demoCode}`);
         } else {
-          setSuccessMsg('Code 6-lambar ah ayaa loo diray Gmail-kaaga! Fadlan hubi Inbox-ka.');
+          setSuccessMsg('A 6-digit code has been sent to your Gmail. Please check your inbox.');
         }
         setForgotStep('verify');
         setLoading(false);
         return;
       } else {
         if (enteredOtp.trim() !== generatedOtp) {
-          setError('Code-ka aad gelisay waa khalad!');
+          setError('The code you entered is incorrect!');
           return;
         }
         if (!validateStrongPassword(newPassword)) {
-          setError('Password-ka cusub waa inuu ahaadaa ugu yaraan 8 xaraf oo leh 1 xaraf iyo 1 lambar!');
+          setError('The new password must be at least 8 characters long and contain 1 letter and 1 number!');
           return;
         }
 
@@ -107,7 +107,7 @@ export default function UserLoginPage() {
           .eq('role', 'user');
 
         if (upErr) {
-          setError('Cilad ayaa dhacday markii password-ka la beddelayay.');
+          setError('An error occurred while changing your password.');
           setLoading(false);
           return;
         }
@@ -115,29 +115,29 @@ export default function UserLoginPage() {
         setLoading(false);
         setMode('login');
         setPassword('');
-        setSuccessMsg('Password-kaaga waa la beddelay! Hadda soo gal.');
+        setSuccessMsg('Your password has been changed! You can now log in.');
         return;
       }
     }
 
-    // Hubi Gmail & Password
+    // Check Gmail and Password
     if (!validateGmail(cleanEmail)) {
-      setError('Fadlan geli Gmail sax ah (tusaale: magac@gmail.com)!');
+      setError('Please enter a valid Gmail address (example: name@gmail.com)!');
       return;
     }
 
-    // 2. REGISTER (Leh Xaqiijinta Gmail OTP)
+    // 2. REGISTER (With Gmail OTP Verification)
     if (mode === 'register') {
       if (regStep === 'form') {
         if (!validateStrongPassword(password)) {
           setError(
-            'Password-ku waa inuu ka koobnaadaa ugu yaraan 8 xaraf, oo ay ku jiraan 1 xaraf iyo 1 lambar!'
+            'The password must be at least 8 characters long and contain 1 letter and 1 number!'
           );
           return;
         }
 
         setLoading(true);
-        // Hubi in Gmail-kan horay u jiray
+        // Check if this Gmail address already exists
         const { data: existing } = await supabase
           .from('users')
           .select('id')
@@ -145,12 +145,12 @@ export default function UserLoginPage() {
           .single();
 
         if (existing) {
-          setError('Gmail-kan horay ayaa loo diiwaangeliyay!');
+          setError('This Gmail address is already registered!');
           setLoading(false);
           return;
         }
 
-        // Dir Code-ka Xaqiijinta
+        // Send Verification Code
         const otp = Math.floor(100000 + Math.random() * 900000).toString();
         setGeneratedOtp(otp);
 
@@ -162,19 +162,19 @@ export default function UserLoginPage() {
         const result = await res.json();
 
         if (result.demoCode) {
-          setSuccessMsg(`Code-ka xaqiijinta waa: ${result.demoCode}`);
+          setSuccessMsg(`Your verification code is: ${result.demoCode}`);
         } else {
           setSuccessMsg(
-            `Code 6-lambar ah ayaa loo diray ${cleanEmail}. Geli si aad u xaqiijiso!`
+            `A 6-digit verification code has been sent to ${cleanEmail}. Enter it to verify your email!`
           );
         }
         setRegStep('otp');
         setLoading(false);
         return;
       } else {
-        // Xaqiiji OTP-ga Register-ka
+        // Verify Registration OTP
         if (enteredOtp.trim() !== generatedOtp) {
-          setError('Code-ka aad gelisay waa khalad! Hubi Gmail-kaaga.');
+          setError('The code you entered is incorrect! Please check your Gmail.');
           return;
         }
 
@@ -192,14 +192,14 @@ export default function UserLoginPage() {
           .single();
 
         if (regError || !data) {
-          setError('Cilad ayaa dhacday markii akoonka la samaynayay.');
+          setError('An error occurred while creating your account.');
           setLoading(false);
           return;
         }
 
         localStorage.setItem('resort_user', JSON.stringify(data));
         setLoading(false);
-        setSuccessMsg(`Hambalyo ${data.full_name}! Akoonkaaga si guul leh ayaa loo sameeyay.`);
+        setSuccessMsg(`Congratulations ${data.full_name}! Your account has been created successfully.`);
         setTimeout(() => {
           router.push('/');
         }, 1500);
@@ -219,7 +219,7 @@ export default function UserLoginPage() {
         .single();
 
       if (dbError || !data) {
-        setError('Gmail ama Password-ka waa khalad!');
+        setError('Incorrect Gmail or password!');
         setLoading(false);
         return;
       }
@@ -228,7 +228,7 @@ export default function UserLoginPage() {
       setLoading(false);
       router.push('/');
     } catch {
-      setError('Cilad ayaa dhacday, fadlan isku day mar kale.');
+      setError('Something went wrong. Please try again.');
       setLoading(false);
     }
   };
@@ -243,10 +243,10 @@ export default function UserLoginPage() {
           <h1 className="text-xl font-bold tracking-wide">Resort Management</h1>
           <p className="text-orange-100 text-sm mt-1">
             {mode === 'login'
-              ? 'Soo gal si aad qol u dalbato'
+              ? 'Log in to book a room'
               : mode === 'register'
-              ? 'Sameyso Akoon Cusub'
-              : 'Dib u soo celi Password-kaaga'}
+              ? 'Create a New Account'
+              : 'Reset Your Password'}
           </p>
         </div>
 
@@ -261,7 +261,7 @@ export default function UserLoginPage() {
                   : 'text-slate-600 hover:text-orange-600'
               }`}
             >
-              Soo Gal (Login)
+              Login
             </button>
             <button
               type="button"
@@ -272,7 +272,7 @@ export default function UserLoginPage() {
                   : 'text-slate-600 hover:text-orange-600'
               }`}
             >
-              Is-Diiwaangeli (Register)
+              Register
             </button>
           </div>
         )}
@@ -296,14 +296,14 @@ export default function UserLoginPage() {
             <>
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Magaca oo Dhammaystiran
+                  Full Name
                 </label>
                 <div className="relative">
                   <UserIcon className="w-4 h-4 text-orange-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     required
-                    placeholder="Tusaale: Ali Hassan"
+                    placeholder="Example: Ali Hassan"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 text-sm outline-none focus:border-orange-500"
@@ -313,7 +313,7 @@ export default function UserLoginPage() {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Lambarka Taleefanka
+                  Phone Number
                 </label>
                 <div className="relative">
                   <Phone className="w-4 h-4 text-orange-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -367,7 +367,7 @@ export default function UserLoginPage() {
               </div>
               {mode === 'register' && (
                 <p className="text-[11px] text-slate-500 mt-1">
-                  Waa inuu ahaadaa 8+ xaraf, leh ugu yaraan 1 xaraf iyo 1 lambar.
+                  Must be at least 8 characters long and contain at least 1 letter and 1 number.
                 </p>
               )}
               {mode === 'login' && (
@@ -377,7 +377,7 @@ export default function UserLoginPage() {
                     onClick={() => setMode('forgot')}
                     className="text-xs font-semibold text-orange-600 hover:underline"
                   >
-                    Password-ka ma hilmaantay? (Forgot Password)
+                    Forgot Password?
                   </button>
                 </div>
               )}
@@ -388,7 +388,7 @@ export default function UserLoginPage() {
           {mode === 'register' && regStep === 'otp' && (
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">
-                Code-ka Xaqiijinta Gmail-ka (6 Lambar)
+                Gmail Verification Code (6 Digits)
               </label>
               <div className="relative">
                 <KeyRound className="w-4 h-4 text-orange-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -409,7 +409,7 @@ export default function UserLoginPage() {
             <>
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Code-ka Xaqiijinta (6 Lambar)
+                  Verification Code (6 Digits)
                 </label>
                 <div className="relative">
                   <KeyRound className="w-4 h-4 text-orange-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -426,7 +426,7 @@ export default function UserLoginPage() {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Password-ka Cusub (8+ xaraf, 1 xaraf & 1 lambar)
+                  New Password (8+ characters, 1 letter & 1 number)
                 </label>
                 <div className="relative">
                   <Lock className="w-4 h-4 text-orange-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -449,16 +449,16 @@ export default function UserLoginPage() {
             className="w-full bg-gradient-to-r from-orange-600 to-amber-500 hover:from-orange-700 hover:to-amber-600 text-white font-semibold py-3 rounded-xl shadow-md shadow-orange-200 transition disabled:opacity-50"
           >
             {loading
-              ? 'Waa la hubinayaa...'
+              ? 'Please wait...'
               : mode === 'login'
-              ? 'Soo Gal (Login)'
+              ? 'Login'
               : mode === 'register'
               ? regStep === 'form'
-                ? 'Dir Code-ka Xaqiijinta'
-                : 'Xaqiiji & Samee Akoonka'
+                ? 'Send Verification Code'
+                : 'Verify & Create Account'
               : forgotStep === 'email'
-              ? 'Dir Code-ka Gmail-ka'
-              : 'Beddel Password-ka'}
+              ? 'Send Code to Gmail'
+              : 'Reset Password'}
           </button>
 
           {mode === 'forgot' && (
@@ -467,13 +467,13 @@ export default function UserLoginPage() {
               onClick={() => setMode('login')}
               className="w-full text-xs text-slate-500 hover:text-orange-600 font-semibold"
             >
-              ← Ku laabo Login
+              ← Back to Login
             </button>
           )}
 
           <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
             <Link href="/" className="text-slate-500 hover:text-orange-600 font-medium">
-              ← Eeg Qolalka (Guest)
+              ← View Rooms (Guest)
             </Link>
             <Link href="/admin-login" className="text-orange-600 hover:text-orange-700 font-semibold">
               Admin Login →

@@ -89,8 +89,8 @@ export default function AdminRoomsPage() {
 
       if (editingId) {
         const { error } = await supabase.from('rooms').update(payload).eq('id', editingId);
-        if (error) throw new Error('Waa la waayay in qolka la cusboonaysiiyo.');
-        setFeedback({ type: 'success', text: `Qolka ${roomNumber} waa la cusboonaysiiyay!` });
+        if (error) throw new Error('Failed to update the room.');
+        setFeedback({ type: 'success', text: `Room ${roomNumber} has been updated successfully!` });
       } else {
         const { error } = await supabase.from('rooms').insert({
           ...payload,
@@ -99,20 +99,20 @@ export default function AdminRoomsPage() {
             'https://images.unsplash.com/photo-1611892440504-42a792e24d32?w=800&q=80',
           status: 'available',
         });
-       if (error) {
+        if (error) {
           throw new Error(
             error.code === '23505'
-              ? 'Lambarka qolkan horay ayuu u jiray.'
-              : 'Cilad: ' + error.message
+              ? 'This room number already exists.'
+              : 'Error: ' + error.message
           );
         }
-        setFeedback({ type: 'success', text: `Qolka ${roomNumber} waa la diiwaangeliyay!` });
+        setFeedback({ type: 'success', text: `Room ${roomNumber} has been added successfully!` });
       }
 
       resetForm();
       fetchRooms();
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Cilad ayaa dhacday.';
+      const msg = err instanceof Error ? err.message : 'Something went wrong.';
       setFeedback({ type: 'error', text: msg });
     }
     setLoading(false);
@@ -124,7 +124,7 @@ export default function AdminRoomsPage() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Ma hubtaa inaad tirtirto qolkan?')) return;
+    if (!confirm('Are you sure you want to delete this room?')) return;
     await supabase.from('rooms').delete().eq('id', id);
     fetchRooms();
   };
@@ -133,7 +133,7 @@ export default function AdminRoomsPage() {
     <div className="space-y-6">
       <div>
         <h2 className="text-2xl font-bold text-slate-900">Rooms Management</h2>
-        <p className="text-sm text-slate-500">Ku dar qolal cusub, wax ka beddel, ama beddel xaaladdooda</p>
+        <p className="text-sm text-slate-500">Add new rooms, edit room details, or change their status.</p>
       </div>
 
       {feedback && (
@@ -161,7 +161,7 @@ export default function AdminRoomsPage() {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 text-orange-700 font-bold text-sm">
             {editingId ? <Pencil className="w-4 h-4" /> : <PlusCircle className="w-4 h-4" />}
-            <span>{editingId ? `Wax Ka Beddel: ${roomNumber}` : 'Ku Dar Qol Cusub'}</span>
+            <span>{editingId ? `Edit Room: ${roomNumber}` : 'Add New Room'}</span>
           </div>
           {editingId && (
             <button
@@ -169,7 +169,7 @@ export default function AdminRoomsPage() {
               onClick={resetForm}
               className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-slate-800"
             >
-              <X className="w-4 h-4" /> Jooji Edit-ka
+              <X className="w-4 h-4" /> Cancel Edit
             </button>
           )}
         </div>
@@ -185,7 +185,7 @@ export default function AdminRoomsPage() {
           />
           <input
             type="text"
-            placeholder="Magaca Qolka (Optional)"
+            placeholder="Room Name (Optional)"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             className="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 text-sm outline-none focus:border-orange-500"
@@ -203,14 +203,14 @@ export default function AdminRoomsPage() {
           <input
             type="number"
             required
-            placeholder="Qiimaha Habeenkii ($) *"
+            placeholder="Price per Night ($) *"
             value={price}
             onChange={(e) => setPrice(e.target.value)}
             className="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 text-sm outline-none focus:border-orange-500"
           />
           <input
             type="number"
-            placeholder="Qiimaha Bisha ($ Optional)"
+            placeholder="Monthly Price ($ Optional)"
             value={monthlyPrice}
             onChange={(e) => setMonthlyPrice(e.target.value)}
             className="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 text-sm outline-none focus:border-orange-500"
@@ -220,14 +220,14 @@ export default function AdminRoomsPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <input
             type="text"
-            placeholder="Faahfaahin kooban (Optional)..."
+            placeholder="Short Description (Optional)..."
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             className="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 text-sm outline-none focus:border-orange-500"
           />
           <label className="flex items-center justify-center gap-2 border border-dashed border-orange-300 rounded-xl px-4 py-2.5 cursor-pointer hover:bg-orange-50/50 text-xs font-semibold text-orange-700">
             <Upload className="w-4 h-4" />
-            <span>{imageFile ? imageFile.name : 'Soo geli Sawirka Qolka (Optional)'}</span>
+            <span>{imageFile ? imageFile.name : 'Upload Room Image (Optional)'}</span>
             <input
               type="file"
               accept="image/*"
@@ -243,10 +243,10 @@ export default function AdminRoomsPage() {
           className="px-6 py-2.5 bg-gradient-to-r from-orange-600 to-amber-500 hover:from-orange-700 hover:to-amber-600 text-white font-bold rounded-xl text-sm transition"
         >
           {loading
-            ? 'Waa la kaydinayaa...'
+            ? 'Saving...'
             : editingId
-            ? 'Update Room (Keydi Isbeddelka)'
-            : 'Ku Dar Qolka'}
+            ? 'Update Room'
+            : 'Add Room'}
         </button>
       </form>
 
@@ -256,9 +256,9 @@ export default function AdminRoomsPage() {
           <thead className="bg-slate-50 text-slate-600 text-xs uppercase">
             <tr>
               <th className="px-5 py-3">Room #</th>
-              <th className="px-5 py-3">Magaca & Nooca</th>
-              <th className="px-5 py-3">Qiimaha</th>
-              <th className="px-5 py-3">Xaaladda</th>
+              <th className="px-5 py-3">Name & Type</th>
+              <th className="px-5 py-3">Price</th>
+              <th className="px-5 py-3">Status</th>
               <th className="px-5 py-3 text-right">Actions</th>
             </tr>
           </thead>
@@ -274,7 +274,7 @@ export default function AdminRoomsPage() {
                   ${r.price_per_night}/n
                   {r.monthly_price ? (
                     <span className="block text-xs font-semibold text-emerald-600">
-                      ${r.monthly_price}/bil
+                      ${r.monthly_price}/month
                     </span>
                   ) : null}
                 </td>

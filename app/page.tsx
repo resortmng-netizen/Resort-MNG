@@ -49,13 +49,13 @@ export default function HomePage() {
       <section className="bg-gradient-to-r from-orange-600 via-orange-500 to-amber-500 text-white py-12 px-4">
         <div className="max-w-6xl mx-auto text-center space-y-3">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-xs font-semibold backdrop-blur-sm">
-            <Sparkles className="w-3.5 h-3.5" /> Ku soo dhawoow Resort Management
+            <Sparkles className="w-3.5 h-3.5" /> Welcome to Resort Management
           </span>
           <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
-            Naso oo Ku Raaxayso Qolalka Ugu Quruxda Badan
+            Relax and Enjoy Our Beautiful Rooms
           </h2>
           <p className="text-orange-100 text-sm max-w-xl mx-auto">
-            Eeg qolalka banaan, dooro taariikhdaada, kuna bixi si fudud oo gacanta ah (EVC Plus /
+            View available rooms, choose your dates, and pay easily using mobile money (EVC Plus /
             Zaad).
           </p>
         </div>
@@ -65,7 +65,7 @@ export default function HomePage() {
         <div className="flex items-center justify-between flex-wrap gap-3">
           <h3 className="text-xl font-bold text-slate-900 flex items-center gap-2">
             <BedDouble className="w-6 h-6 text-orange-600" />
-            Qolalka Resort-ka ({visibleRooms.length})
+            Resort Rooms ({visibleRooms.length})
           </h3>
 
           <div className="flex bg-white p-1 rounded-xl border border-orange-100 shadow-sm">
@@ -75,7 +75,7 @@ export default function HomePage() {
                 filter === 'all' ? 'bg-orange-600 text-white' : 'text-slate-600'
               }`}
             >
-              Dhammaan
+              All Rooms
             </button>
             <button
               onClick={() => setFilter('available')}
@@ -83,13 +83,13 @@ export default function HomePage() {
                 filter === 'available' ? 'bg-orange-600 text-white' : 'text-slate-600'
               }`}
             >
-              Kuwa Banaan Kaliya
+              Available Only
             </button>
           </div>
         </div>
 
         {loading ? (
-          <div className="text-center py-12 text-slate-400 text-sm">Qolalka waa la soo rarayaa...</div>
+          <div className="text-center py-12 text-slate-400 text-sm">Loading rooms...</div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {visibleRooms.map((room) => (
@@ -123,11 +123,11 @@ export default function HomePage() {
                       <div className="text-right">
                         <span className="text-lg font-extrabold text-slate-900">
                           ${room.price_per_night}
-                          <span className="text-xs font-normal text-slate-500">/habeen</span>
+                          <span className="text-xs font-normal text-slate-500">/night</span>
                         </span>
                         {room.monthly_price && Number(room.monthly_price) > 0 && (
                           <p className="text-[11px] font-bold text-emerald-600">
-                            ama ${room.monthly_price}/bil
+                            or ${room.monthly_price}/month
                           </p>
                         )}
                       </div>
@@ -152,8 +152,8 @@ export default function HomePage() {
                     {room.status === 'available'
                       ? 'Book Now'
                       : room.status === 'maintenance'
-                      ? 'Dayactir baa ku socda'
-                      : 'Waa La Deggan Yahay'}
+                      ? 'Under Maintenance'
+                      : 'Occupied'}
                   </button>
                 </div>
               </div>

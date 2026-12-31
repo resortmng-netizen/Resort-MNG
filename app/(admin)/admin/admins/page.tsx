@@ -35,7 +35,7 @@ export default function AdminManagementPage() {
     if (!/^(?=.*[A-Za-z])(?=.*\d).{8,}$/.test(password)) {
       setFeedback({
         type: 'error',
-        text: 'Password-ku waa inuu ahaadaa ugu yaraan 8 xaraf, iyo 1 lambar!',
+        text: 'Password must be at least 8 characters long and contain at least 1 number!',
       });
       return;
     }
@@ -49,9 +49,9 @@ export default function AdminManagementPage() {
     });
 
     if (error) {
-      setFeedback({ type: 'error', text: 'Email/Username-kan horay ayuu u jiray.' });
+      setFeedback({ type: 'error', text: 'This Email/Username already exists.' });
     } else {
-      setFeedback({ type: 'success', text: `Admin ${fullName} waa la sameeyay!` });
+      setFeedback({ type: 'success', text: `Admin ${fullName} has been created successfully!` });
       setFullName('');
       setEmail('');
       setPassword('');
@@ -61,7 +61,7 @@ export default function AdminManagementPage() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Ma hubtaa inaad tirtirto Admin-kan?')) return;
+    if (!confirm('Are you sure you want to delete this admin?')) return;
     await supabase.from('users').delete().eq('id', id);
     fetchAdmins();
   };
@@ -70,7 +70,7 @@ export default function AdminManagementPage() {
     <div className="space-y-6">
       <div>
         <h2 className="text-2xl font-bold text-slate-900">Admins Management</h2>
-        <p className="text-sm text-slate-500">Ku dar ama maamul maamulayaasha Resort-ka</p>
+        <p className="text-sm text-slate-500">Add or manage resort administrators.</p>
       </div>
 
       {feedback && (
@@ -97,13 +97,13 @@ export default function AdminManagementPage() {
         >
           <div className="flex items-center gap-2 text-orange-700 font-bold text-sm">
             <ShieldPlus className="w-4 h-4" />
-            <span>Ku Dar Admin Cusub</span>
+            <span>Add New Admin</span>
           </div>
 
           <input
             type="text"
             required
-            placeholder="Magaca oo Dhammaystiran"
+            placeholder="Full Name"
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
             className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 text-sm outline-none focus:border-orange-500"
@@ -112,7 +112,7 @@ export default function AdminManagementPage() {
           <input
             type="email"
             required
-            placeholder="Gmail (tusaale: axmed@gmail.com)"
+            placeholder="Email (e.g., ahmed@gmail.com)"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 text-sm outline-none focus:border-orange-500"
@@ -122,7 +122,7 @@ export default function AdminManagementPage() {
             <input
               type="password"
               required
-              placeholder="Password (8+ xaraf, 1 xaraf & 1 lambar)"
+              placeholder="Password (8+ characters, 1 letter & 1 number)"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 text-sm outline-none focus:border-orange-500"
@@ -134,7 +134,7 @@ export default function AdminManagementPage() {
             disabled={loading}
             className="w-full bg-gradient-to-r from-orange-600 to-amber-500 hover:from-orange-700 hover:to-amber-600 text-white font-bold py-2.5 rounded-xl text-sm transition"
           >
-            {loading ? 'Waa la samaynayaa...' : 'Ku Dar Admin'}
+            {loading ? 'Creating...' : 'Add Admin'}
           </button>
         </form>
 
@@ -142,8 +142,8 @@ export default function AdminManagementPage() {
           <table className="w-full text-left text-sm">
             <thead className="bg-slate-50 text-slate-600 text-xs uppercase">
               <tr>
-                <th className="px-5 py-3">Magaca</th>
-                <th className="px-5 py-3">Gmail / Username</th>
+                <th className="px-5 py-3">Name</th>
+                <th className="px-5 py-3">Email / Username</th>
                 <th className="px-5 py-3 text-right">Action</th>
               </tr>
             </thead>

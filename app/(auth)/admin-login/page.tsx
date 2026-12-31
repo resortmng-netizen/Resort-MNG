@@ -35,7 +35,7 @@ export default function AdminLoginPage() {
         .single();
 
       if (dbError || !data) {
-        setError('Username ama Password-ka maamulka waa khalad!');
+        setError('Incorrect admin username or password!');
         setLoading(false);
         return;
       }
@@ -44,7 +44,7 @@ export default function AdminLoginPage() {
       setLoading(false);
       router.push('/admin/dashboard');
     } catch {
-      setError('Cilad ayaa dhacday, fadlan isku day mar kale.');
+      setError('Something went wrong. Please try again.');
       setLoading(false);
     }
   };
@@ -104,12 +104,12 @@ export default function AdminLoginPage() {
             disabled={loading}
             className="w-full bg-gradient-to-r from-orange-700 to-amber-600 hover:from-orange-800 hover:to-amber-700 text-white font-semibold py-3 rounded-xl shadow-md transition disabled:opacity-50"
           >
-            {loading ? 'Waa la hubinayaa...' : 'Gal Qaybta Maamulka'}
+            {loading ? 'Checking...' : 'Login to Admin Panel'}
           </button>
 
           <div className="pt-3 border-t border-slate-100 text-center">
             <Link href="/login" className="text-xs text-slate-500 hover:text-orange-600 font-medium">
-              ← Ku laabo Bogga Hore
+              ← Back to Home Page
             </Link>
           </div>
         </form>

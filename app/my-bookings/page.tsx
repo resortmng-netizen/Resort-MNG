@@ -46,22 +46,22 @@ export default function MyBookingsPage() {
             href="/"
             className="inline-flex items-center gap-1 text-xs font-semibold text-orange-600 mb-1"
           >
-            <ArrowLeft className="w-3.5 h-3.5" /> Ku laabo Qolalka
+            <ArrowLeft className="w-3.5 h-3.5" /> Back to Rooms
           </Link>
-          <h2 className="text-2xl font-bold text-slate-900">Dalabyadayda (My Bookings)</h2>
+          <h2 className="text-2xl font-bold text-slate-900">My Bookings</h2>
         </div>
 
         {loading ? (
-          <div className="text-center py-10 text-slate-400 text-sm">Waa la soo rarayaa...</div>
+          <div className="text-center py-10 text-slate-400 text-sm">Loading...</div>
         ) : bookings.length === 0 ? (
           <div className="bg-white rounded-2xl p-10 text-center border border-orange-100 shadow-sm">
             <CalendarCheck className="w-12 h-12 text-orange-200 mx-auto mb-2" />
-            <p className="text-slate-600 font-medium text-sm">Weli wax qol ah ma aadan dalban.</p>
+            <p className="text-slate-600 font-medium text-sm">You have not booked any rooms yet.</p>
             <Link
               href="/"
               className="inline-block mt-3 px-4 py-2 rounded-xl bg-orange-600 text-white text-xs font-bold"
             >
-              Eeg Qolalka Banaan
+              View Available Rooms
             </Link>
           </div>
         ) : (
@@ -71,17 +71,17 @@ export default function MyBookingsPage() {
                 key={b.id}
                 className="bg-white rounded-2xl p-5 border border-orange-100 shadow-sm space-y-3"
               >
-                {/* Hambalyo & Soo Dhaweyn marka la aqbalo */}
+                {/* Congratulations and welcome message when booking is approved */}
                 {b.status === 'verified' && (
                   <div className="bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 rounded-xl p-3.5 flex items-start gap-3">
                     <PartyPopper className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
                     <div>
                       <p className="text-sm font-bold text-emerald-900">
-                        Hambalyo! Dalabkaagii waa la aqbalay!
+                        Congratulations! Your booking has been approved!
                       </p>
                       <p className="text-xs text-emerald-700 mt-0.5">
-                        Qolkaagu ({b.rooms?.room_number}) wuu kuu diyaar yahay — waad soo degi
-                        kartaa! Ku soo dhawoow Resort-ka.
+                        Your room ({b.rooms?.room_number}) is ready — you can now check in!
+                        Welcome to our resort.
                       </p>
                     </div>
                   </div>
@@ -103,13 +103,13 @@ export default function MyBookingsPage() {
                       <strong>Check-out:</strong> {formatDateTime(b.check_out)}
                     </p>
                     <p className="text-xs text-slate-500">
-                      Lambarka lacagta: <strong>{b.sender_phone}</strong> • Wadarta:{' '}
+                      Payment Phone Number: <strong>{b.sender_phone}</strong> • Total:{' '}
                       <strong className="text-orange-700">${b.total_price}</strong> ({b.total_days}{' '}
-                      habeen)
+                      nights)
                     </p>
                     {b.status === 'rejected' && b.rejection_reason && (
                       <p className="text-xs text-rose-700 font-medium bg-rose-50 border border-rose-200 px-3 py-1.5 rounded-lg inline-block">
-                        Sababta loo diiday: {b.rejection_reason}
+                        Rejection Reason: {b.rejection_reason}
                       </p>
                     )}
                   </div>
@@ -120,7 +120,7 @@ export default function MyBookingsPage() {
                     rel="noreferrer"
                     className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-orange-50 hover:text-orange-700 transition shrink-0 w-fit"
                   >
-                    <span>Eeg Screenshot</span>
+                    <span>View Screenshot</span>
                     <ExternalLink className="w-3.5 h-3.5" />
                   </a>
                 </div>

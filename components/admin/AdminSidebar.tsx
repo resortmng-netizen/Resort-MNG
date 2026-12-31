@@ -9,7 +9,7 @@ export default function AdminSidebar() {
   const router = useRouter();
 
   const handleLogout = () => {
-    if (!confirm('Ma hubtaa inaad ka baxdo qaybta maamulka?')) return;
+    if (!confirm('Are you sure you want to log out of the admin panel?')) return;
     localStorage.removeItem('resort_admin');
     router.push('/admin-login');
   };
@@ -22,7 +22,7 @@ export default function AdminSidebar() {
 
   return (
     <>
-      {/* Mobile Header (Taleefanka) */}
+      {/* Mobile Header */}
       <header className="md:hidden bg-stone-950 text-white p-4 flex items-center justify-between sticky top-0 z-40 shadow-md">
         <div className="flex items-center gap-2.5">
           <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-orange-600 to-amber-500 flex items-center justify-center">
@@ -51,7 +51,7 @@ export default function AdminSidebar() {
         </div>
       </header>
 
-      {/* Desktop Sidebar (Kombiyuutarka) */}
+      {/* Desktop Sidebar */}
       <aside className="hidden md:flex w-64 bg-stone-950 text-white flex-col min-h-screen shrink-0 shadow-xl">
         <div className="p-5 border-b border-stone-800 flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-600 to-amber-500 flex items-center justify-center shrink-0">
@@ -90,7 +90,7 @@ export default function AdminSidebar() {
             className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-rose-400 hover:bg-rose-950/40 transition"
           >
             <LogOut className="w-5 h-5" />
-            <span>Ka Bax (Logout)</span>
+            <span>Logout</span>
           </button>
         </div>
       </aside>

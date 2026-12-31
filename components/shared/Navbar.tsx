@@ -16,7 +16,7 @@ export default function Navbar() {
   }, []);
 
   const handleLogout = () => {
-    if (!confirm('Ma hubtaa inaad ka baxdo akoonkaaga?')) return;
+    if (!confirm('Are you sure you want to log out of your account?')) return;
     localStorage.removeItem('resort_user');
     setUser(null);
     router.push('/login');
@@ -39,7 +39,7 @@ export default function Navbar() {
           {user ? (
             <>
               <span className="hidden sm:inline-block text-xs font-semibold text-slate-700">
-                Soo dhawoow, <strong className="text-orange-700">{user.full_name}</strong>
+                Welcome, <strong className="text-orange-700">{user.full_name}</strong>
               </span>
               <Link
                 href="/my-bookings"
